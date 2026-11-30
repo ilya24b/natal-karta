@@ -1,0 +1,850 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4b79b">
+<title>Натальная карта онлайн с расшифровкой</title>
+<meta name="description" content="Натальная карта по Илюшиному календарю. Точность 146%.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Symbols:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#3a1f18; --ink-soft:#5e362c; --ink-faint:#7a4c3f;
+  --accent:#c8644c; --accent-deep:#a94a35;
+  --peach-deep:#e8987a; --peach:#f4b79b; --peach-light:#ffe3d3;
+  --pearl:#fff4ee; --line:rgba(255,255,255,.62);
+  --r-card:28px; --r-pill:18px;
+  --ease:cubic-bezier(.22,1,.36,1); --spring:linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077,1.121,1.149 24.3%,1.159,1.163,1.161,1.154 29.9%,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1);
+  --t-fast:.25s; --t:.5s; --t-slow:.9s;
+  --gutter:clamp(16px,5vw,28px);
+  --serif:'Cormorant Garamond',Georgia,serif; --sans:'Manrope',system-ui,sans-serif; --sym:'Noto Sans Symbols',var(--sans);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{
+  font:500 16px/1.5 var(--sans); color:var(--ink);
+  background:linear-gradient(160deg,var(--peach-light),var(--peach) 45%,var(--peach-deep));
+  background-attachment:fixed; overflow-x:hidden; -webkit-font-smoothing:antialiased;
+}
+#film{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
+main{position:relative;z-index:1}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+
+/* ── шапка сайта ── */
+.site{position:relative;z-index:5;display:flex;align-items:center;gap:10px;
+  padding:calc(env(safe-area-inset-top) + 10px) var(--gutter) 10px;pointer-events:none}
+.logo{font:700 13px/1 var(--sans);letter-spacing:.22em;text-transform:uppercase;color:var(--ink)}
+.logo b{color:var(--accent)}
+.logo small{display:block;margin-top:4px;font:500 11px/1 var(--serif);font-style:italic;letter-spacing:.04em;text-transform:none;color:var(--ink-soft)}
+
+/* ── экраны ── */
+.screen{display:none;min-height:100svh;padding:8px var(--gutter) calc(env(safe-area-inset-bottom) + 24px);
+  flex-direction:column;justify-content:center;opacity:0}
+.screen.on{display:flex}
+.screen.show{opacity:1;transition:opacity var(--t) var(--ease)}
+.screen.result{justify-content:flex-start;min-height:auto}
+.wrap{width:100%;max-width:520px;margin:0 auto}
+
+/* ── стекло: сам эффект рисует WebGL под карточкой, здесь только кромка и запасной вариант ── */
+.glass{position:relative;border-radius:var(--r-card);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 0 0 1px rgba(255,255,255,.28);
+  transform:translateY(14px) scale(.985);transition:transform var(--t-slow) var(--spring)}
+.show .glass{transform:none}
+html:not(.gl) .glass{background:rgba(255,245,240,.38);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4)}
+.card{padding:26px 22px 22px}
+#qcard.enter #qq,#qcard.enter #qh,#qcard.enter #qbody{animation:qin .55s var(--ease) both}
+#qcard.enter #qh{animation-delay:.04s}#qcard.enter #qbody{animation-delay:.08s}
+@keyframes qin{from{opacity:0;transform:translateX(22px)}}
+
+/* ── старт ── */
+.kicker{font:700 11px/1.2 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
+.num{font-family:var(--sans);font-weight:800;letter-spacing:-.03em;font-size:.86em}
+h1,h2,h3{font-family:var(--serif);font-weight:700;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,10vw,46px);line-height:1.02;margin:10px 0 12px}
+h1 i{font-weight:600;color:var(--accent-deep)}
+.lead{font-size:16px;color:var(--ink-soft);margin:0 0 18px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--ink-faint);margin:16px 0 0}
+.meta span{white-space:nowrap}
+.stars-mini{color:var(--accent);letter-spacing:1px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;padding:14px 22px;border-radius:var(--r-pill);
+  font:800 16px/1 var(--sans);letter-spacing:.01em;color:#fff8f4;
+  background:linear-gradient(135deg,#d97a5f,var(--accent-deep));
+  box-shadow:0 10px 24px -10px rgba(169,74,53,.7),inset 0 1px 0 rgba(255,255,255,.35);
+  transition:transform var(--t-fast) var(--ease),opacity var(--t-fast)}
+.btn:active{transform:scale(.97)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.btn.ghost{background:rgba(255,255,255,.4);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(255,255,255,.7)}
+.small{font-size:12px;color:var(--ink-faint);text-align:center;margin:12px 0 0}
+
+/* ── вопрос ── */
+.qhead{display:flex;align-items:center;justify-content:flex-end;margin:0 0 14px;min-height:44px}
+.count{font:800 15px/1 var(--sans);color:var(--ink-faint)}
+.count b{color:var(--accent);font-size:19px}
+.prev{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;margin-top:12px;border-radius:14px;font:700 14.5px/1 var(--sans);color:var(--ink-soft);background:rgba(255,255,255,.28);box-shadow:inset 0 0 0 1px rgba(255,255,255,.55)}
+.prev:active{transform:scale(.98)}
+.prev[hidden]{display:none}
+.bar{height:5px;border-radius:9px;background:rgba(255,255,255,.45);overflow:hidden;margin:0 0 18px}
+.bar i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,#e48c6f,var(--accent-deep));transition:width var(--t) var(--ease)}
+.q{font-size:clamp(26px,7.4vw,32px);line-height:1.08;margin:0 0 6px}
+.hint{margin:0 0 18px;font:italic 600 19.5px/1.3 var(--serif);color:var(--ink-soft)}
+.opts{display:grid;gap:8px}
+.opts.multi .opt::before{border-radius:6px}
+.opts.multi .opt.sel::before{background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.2 3L15 6.5' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat;box-shadow:none}
+.opts.two{grid-template-columns:1fr 1fr}
+.opts.two .opt{min-height:60px;padding:10px 11px;gap:9px;font-size:14px;line-height:1.25}
+.opts.two .opt::before{width:16px;height:16px}
+.opts.two .opt.sel::before{box-shadow:inset 0 0 0 5px var(--accent)}
+.opt{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:11px 14px;border-radius:16px;text-align:left;
+  font:600 15px/1.3 var(--sans);background:rgba(255,255,255,.42);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.6);transition:background var(--t-fast),transform var(--t-fast) var(--ease),box-shadow var(--t-fast)}
+.opt::before{content:"";flex:none;width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.7);box-shadow:inset 0 0 0 2px rgba(200,100,76,.35);transition:box-shadow var(--t-fast)}
+.opt:active{transform:scale(.985)}
+.opt.sel{background:rgba(255,255,255,.78);box-shadow:inset 0 0 0 2px var(--accent)}
+.opt.sel::before{box-shadow:inset 0 0 0 6px var(--accent)}
+.field{width:100%;min-height:56px;padding:14px 16px;border:0;border-radius:16px;font:600 18px/1.2 var(--sans);color:var(--ink);
+  background:rgba(255,255,255,.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.8);outline:none;-webkit-appearance:none;appearance:none}
+.field:focus{box-shadow:inset 0 0 0 2px var(--accent)}
+input[type=date].field{display:block;text-align:left}
+.next{margin-top:16px}
+
+/* ползунок */
+.slider{padding:8px 4px 2px}
+.slider .val{font:700 24px/1.15 var(--serif);text-align:center;min-height:56px;display:flex;align-items:center;justify-content:center;text-wrap:balance}
+input[type=range]{width:100%;height:44px;margin:6px 0 0;background:transparent;-webkit-appearance:none;appearance:none}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:9px;background:linear-gradient(90deg,var(--accent) var(--p,50%),rgba(255,255,255,.55) var(--p,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-11px;border-radius:50%;background:#fff;box-shadow:0 3px 10px rgba(120,50,30,.3),inset 0 0 0 7px var(--accent)}
+input[type=range]::-moz-range-track{height:8px;border-radius:9px;background:rgba(255,255,255,.55)}
+input[type=range]::-moz-range-progress{height:8px;border-radius:9px;background:var(--accent)}
+input[type=range]::-moz-range-thumb{width:30px;height:30px;border:0;border-radius:50%;background:#fff;box-shadow:0 3px 10px rgba(120,50,30,.3),inset 0 0 0 7px var(--accent)}
+.ticks{display:flex;justify-content:space-between;padding:0 11px;font-size:11px;color:var(--ink-faint)}
+.ticks i{width:2px;height:8px;border-radius:2px;background:rgba(160,80,60,.3)}
+
+/* ── расчёт ── */
+.calc{text-align:center}
+.orbit{width:150px;height:150px;margin:0 auto 22px;position:relative}
+.orbit svg{width:100%;height:100%;overflow:visible}
+.orbit .spin{transform-origin:75px 75px;animation:spin 6s linear infinite}
+.orbit .spin2{transform-origin:75px 75px;animation:spin 11s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.steps{list-style:none;margin:0;padding:0;text-align:left;display:grid;gap:9px;min-height:200px}
+.steps li{display:flex;gap:10px;font-size:14.5px;line-height:1.35;color:var(--ink-soft);opacity:0;transform:translateY(8px);transition:opacity var(--t) var(--ease),transform var(--t) var(--ease)}
+.steps li.in{opacity:1;transform:none}
+.steps li::before{content:"✦";color:var(--accent);flex:none}
+.steps li.done{color:var(--ink)}
+
+/* ── результат ── */
+.result .wrap{display:grid;gap:14px;padding-top:4px}
+.ready{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-radius:20px}
+.ready b{font:800 15px/1.2 var(--sans)}
+.ready small{display:block;font-size:12px;color:var(--ink-soft);font-weight:500}
+.timer{font:800 22px/1 var(--sans);font-variant-numeric:tabular-nums;color:var(--accent-deep);white-space:nowrap}
+.hero{padding:22px 20px}
+.hero h2{font-size:clamp(30px,8.6vw,38px);line-height:1.04;margin:6px 0 14px}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13.5px;margin:0}
+.facts dt{color:var(--ink-faint)}
+.facts dd{margin:0;font-weight:700}
+.wheel{width:100%;max-width:340px;aspect-ratio:1;margin:18px auto 4px;display:block}
+.wheel text{font-family:var(--sym)}
+.draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);transition:stroke-dashoffset 2.2s var(--ease)}
+.drawn .draw{stroke-dashoffset:0}
+.planet{opacity:0;transition:opacity .8s var(--ease)}
+.drawn .planet{opacity:1}
+.sec{padding:20px}
+.sec h3{font-size:25px;line-height:1.1;margin:4px 0 12px}
+.big3{display:grid;gap:12px}
+.b3{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start}
+.glyph{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:500 22px/1 var(--sym);color:var(--accent-deep);background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.8)}
+.b3 b{display:block;font-size:15px}
+.b3 p,.pl p{margin:3px 0 0;font-size:14.5px;color:var(--ink-soft)}
+.el{display:grid;gap:11px}
+.elrow{display:grid;grid-template-columns:92px 1fr 46px;gap:10px;align-items:center;font-size:13.5px}
+.elrow b{font-weight:700}
+.elrow em{font-style:normal;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+.track{height:8px;border-radius:9px;background:rgba(255,255,255,.5);position:relative}
+.track i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:9px;background:linear-gradient(90deg,#eaa085,var(--accent));transition:width 1.4s var(--ease)}
+.elrow.charm .track i{background:linear-gradient(90deg,#f2b38f,#e26d8a,#c8644c)}
+.elrow.charm em{color:var(--accent-deep)}
+.eldesc{grid-column:2/4;margin:-6px 0 2px;font-size:12.5px;font-weight:600;color:var(--ink-soft)}
+.pl{padding:20px}
+.pl .tag{display:flex;align-items:center;gap:10px;margin:0 0 8px}
+.pl .tag .glyph{width:36px;height:36px;font-size:18px;flex:none}
+.pl h4{margin:0;font:700 20px/1.15 var(--serif)}
+.pl .row{margin:10px 0 0;font-size:14px;line-height:1.45}
+.pl .row b{color:var(--accent-deep)}
+.verdict{padding:24px 20px;text-align:center}
+.verdict .pct{font:700 clamp(56px,17vw,76px)/1 var(--serif);color:var(--accent-deep);margin:6px 0}
+.verdict p{margin:6px 0 0;color:var(--ink-soft)}
+
+/* совместимость */
+.compat{padding:22px 20px;text-align:center}
+.compat h3{margin-bottom:6px}
+.compat .lbl{font-size:13px;color:var(--ink-faint);margin:0 0 12px}
+.press{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:56px;min-width:220px;padding:14px 26px;border-radius:999px;
+  font:800 18px/1 var(--sans);color:#fff8f4;background:linear-gradient(135deg,#e2876b,var(--accent-deep));
+  box-shadow:0 12px 28px -12px rgba(169,74,53,.8),inset 0 1px 0 rgba(255,255,255,.4);transition:transform var(--t-fast) var(--ease)}
+.press::after{content:"";position:absolute;inset:-6px;border-radius:inherit;border:2px solid rgba(200,100,76,.55);animation:ping 1.8s var(--ease) infinite}
+@keyframes ping{0%{transform:scale(.92);opacity:.9}100%{transform:scale(1.12);opacity:0}}
+.press:active{transform:scale(.96)}
+.press.used::after{display:none}
+.tapme{display:block;margin:10px 0 0;font-size:12.5px;color:var(--ink-soft)}
+.tapme::before{content:"👆 "}
+.press .swap{display:inline-block;transition:opacity .3s,transform .4s var(--spring)}
+.press .swap.out{opacity:0;transform:translateY(-10px) scale(.9)}
+.answer{display:grid;grid-template-rows:0fr;transition:grid-template-rows .8s var(--ease)}
+.answer>div{overflow:hidden}
+.answer.open{grid-template-rows:1fr}
+.answer .res{font:700 clamp(28px,8.4vw,36px)/1.12 var(--serif);margin:18px 0 4px;text-wrap:balance}
+.answer .res .ily{color:var(--accent-deep);display:inline-block;background:linear-gradient(100deg,var(--accent-deep) 40%,#f6c7a6 50%,var(--accent-deep) 60%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:gloss 2.6s linear infinite;padding:0 2px 4px}
+@keyframes gloss{from{background-position:120% 0}to{background-position:-120% 0}}
+
+/* оценка и действия */
+.rate{padding:18px 20px;text-align:center}
+.rate .st{display:flex;justify-content:center;gap:4px;margin:8px 0 4px}
+.rate .st button{width:46px;height:46px;font-size:30px;line-height:1;color:rgba(160,80,60,.28);transition:color .2s,transform .3s var(--spring)}
+.rate .st button.lit{color:#e0904f;transform:scale(1.08)}
+.rate p{margin:4px 0 0;font-size:13px;color:var(--ink-soft);min-height:20px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.acts .btn{min-height:50px;font-size:14.5px}
+.acts .wide{grid-column:1/3}
+.disc{font-size:11.5px;line-height:1.45;color:var(--ink-faint);text-align:center;margin:6px 8px 0}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);z-index:20;transform:translate(-50%,30px);opacity:0;
+  max-width:calc(100% - 32px);padding:12px 18px;border-radius:14px;font:600 14px/1.3 var(--sans);color:#fff8f4;background:rgba(58,31,24,.88);
+  transition:opacity .3s,transform .4s var(--spring);pointer-events:none;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<canvas id="film" aria-hidden="true"></canvas>
+<header class="site"><div class="logo">Астро<b>·</b>Карта<small>по Илюшиному календарю</small></div></header>
+
+<main>
+  <!-- старт -->
+  <section class="screen" id="s-start">
+    <div class="wrap">
+      <div class="glass card">
+        <div class="kicker">Натальная карта онлайн</div>
+        <h1>Что о вас говорят <i>звёзды</i></h1>
+        <p class="lead">Узнайте, что о вас говорят звёзды. Точность 146%. Займёт 2 минуты.</p>
+        <button class="btn" id="go">Рассчитать мою карту</button>
+        <div class="meta">
+          <span class="stars-mini">★★★★★</span><span>4.9 из 5</span><span>12 вопросов</span><span>Тест обновлён: 01.12.2026</span>
+        </div>
+      </div>
+      <p class="small">Автор теста: Илюшин календарь · Без регистрации и смс</p>
+    </div>
+  </section>
+
+  <!-- вопрос -->
+  <section class="screen" id="s-q">
+    <div class="wrap">
+      <div class="qhead"><div class="count"><b id="qn">1</b> / <span id="qt">12</span></div></div>
+      <div class="bar"><i id="bar"></i></div>
+      <div class="glass card" id="qcard">
+        <h2 class="q" id="qq"></h2>
+        <p class="hint" id="qh"></p>
+        <div id="qbody"></div>
+        <button class="prev" id="back">← Предыдущий вопрос</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- расчёт -->
+  <section class="screen" id="s-calc">
+    <div class="wrap">
+      <div class="glass card calc">
+        <div class="orbit"><svg viewBox="0 0 150 150" aria-hidden="true">
+          <circle cx="75" cy="75" r="70" fill="none" stroke="rgba(200,100,76,.35)" stroke-width="1.2"/>
+          <circle cx="75" cy="75" r="46" fill="none" stroke="rgba(200,100,76,.25)" stroke-width="1" stroke-dasharray="3 5"/>
+          <g class="spin"><circle cx="75" cy="5" r="6" fill="#c8644c"/><circle cx="145" cy="75" r="3.5" fill="#e8987a"/></g>
+          <g class="spin2"><circle cx="75" cy="29" r="4.5" fill="#a94a35"/><circle cx="29" cy="75" r="3" fill="#c8644c"/></g>
+          <circle cx="75" cy="75" r="13" fill="#fff4ee"/><circle cx="75" cy="75" r="13" fill="none" stroke="#c8644c" stroke-width="2"/>
+        </svg></div>
+        <h2 class="q" style="text-align:center">Строим вашу карту</h2>
+        <p class="hint" style="text-align:center">Не закрывайте страницу, звёзды стесняются</p>
+        <ul class="steps" id="steps"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- результат -->
+  <section class="screen result" id="s-res">
+    <div class="wrap" id="res"></div>
+  </section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ═════════ ДАННЫЕ ═════════ */
+const Q = [
+  {id:'name', type:'text', q:'Как вас зовут?', hint:'Звёзды и так знают, но так вежливее'},
+  {id:'date', type:'date', q:'Дата рождения', hint:'Год можно указать нечестно, звёзды не осудят'},
+  {id:'time', q:'Во сколько вы родились?', hint:'Примерно. Звёзды округлят в вашу пользу',
+    opts:['Утром','Днём','Вечером','Ночью','Не помню, была занята — рождалась']},
+  {id:'music', q:'Что играет, пока вы убираетесь?', hint:'Честно, тут все свои',
+    opts:['Поп','Рэп','Трек под хилс','Что-то для души','Тишина, я сосредоточена','Пылесос — лучший битмейкер']},
+  {id:'style', q:'Ваш стиль — это…', hint:'Выберите то, в чём вы чаще всего открываете дверь курьеру',
+    opts:['Нежный и женственный','Спортивный','Дерзкий','Домашний, но со вкусом','В пижаме, но с маникюром']},
+  {id:'clean', type:'range', q:'Насколько чисто должно быть дома?', hint:'Двигайте ползунок, пока не станет стыдно',
+    opts:['Живём, творим','Порядок в душе, а не на полу','Чисто, если не открывать шкаф','Как у нормальных людей','Как после клининга','Операционная','Помешана и горжусь']},
+  {id:'man', multi:true, q:'Что для вас главное в мужчине?', hint:'Можно несколько. Звёзды не ревнуют',
+    opts:['Как он ко мне относится','Ум','Цели и планы в жизни','Надёжность','Чувство юмора','Как он ладит с детьми','Внешность и стиль','Отсутствие серёжки в ухе']},
+  {id:'movie', q:'Что вы пересматриваете снова и снова?', hint:'Вопрос важный: по нему считается Нептун',
+    opts:['Сумерки','Гарри Поттер','Один дома','Титаник','«Беременна в 16» (не фильм, но кто запретит)']},
+  {id:'jacket', q:'В ТЦ висит идеальная куртка. Ваши действия?', hint:'Цвет ваш, фасон ваш, ценник не ваш',
+    opts:['Беру сразу','Хожу вокруг неё три недели','Советуюсь со всеми','Это не шопоголизм, это инвестиция']},
+  {id:'late', q:'Встречу назначили на 16:00. Во сколько вы на месте?', hint:'Отвечайте как есть, ждущий всё равно прочитает',
+    opts:['В 15:45','Ровно в 16:00','В 16:10, это погрешность','В 16:40, зато красивая','«Уже выхожу» — и это чистая правда']},
+  {id:'dance', q:'Как вы танцуете дома?', hint:'Камеры выключены. Наверное',
+    opts:['Когда никто не видит','Всегда','Готовлю и танцую одновременно','Перед зеркалом, это репетиция']},
+  {id:'mood', multi:true, q:'Что вернёт вам настроение?', hint:'Можно несколько. Последний вопрос, карта почти собралась',
+    opts:['Шоколадка','Торт собственного производства','Роллы на кровати','Поболтать с кем-нибудь часа два','Новая вещь','Потанцевать перед зеркалом','Поспать','Кальян с подругами']},
+];
+
+const SIGNS = [ // [имя, родит. падеж «в …», символ, стихия, фраза]
+  ['Овен','Овне','♈','fire','Вы заходите в комнату — и в ней становится теплее. Отопительный сезон в Саратове можно не включать.'],
+  ['Телец','Тельце','♉','earth','Вкус у вас безупречный, упрямство тоже, и оба почему-то всегда работают на вас.'],
+  ['Близнецы','Близнецах','♊','air','С вами невозможно заскучать: у каждой вашей истории две версии, и обе лучше оригинала.'],
+  ['Рак','Раке','♋','water','Дом там, где вы. Это не метафора, это астрономический факт.'],
+  ['Лев','Льве','♌','fire','Корону носить необязательно: её и так все видят.'],
+  ['Дева','Деве','♍','earth','Вы замечаете детали, которые остальные пропускают. Особенно пылинки.'],
+  ['Весы','Весах','♎','air','Чувство меры и красоты у вас врождённое. В Палате мер и весов вас бы держали эталоном.'],
+  ['Скорпион','Скорпионе','♏','water','Вы видите людей насквозь и всё равно к ним добры. Это высший пилотаж.'],
+  ['Стрелец','Стрельце','♐','fire','Вы оптимистка с прицелом: попадаете туда, куда другие только смотрят.'],
+  ['Козерог','Козероге','♑','earth','Вы строите жизнь так, как другие строят планы, — только по-настоящему.'],
+  ['Водолей','Водолее','♒','air','Вы на шаг впереди: мода догоняет вас примерно через сезон.'],
+  ['Рыбы','Рыбах','♓','water','Интуиция у вас точнее навигатора и не просит обновлений.'],
+];
+const VS = '︎';
+const G = {sun:'☉',moon:'☽',merc:'☿',ven:'♀',mars:'♂',jup:'♃',sat:'♄',ura:'♅',nep:'♆',plu:'♇',asc:'AC'};
+
+/* Луна — по способу поднять настроение */
+const MOON = [
+  ['Шоколаде','Вам много не надо, чтобы снова светиться. Это не слабость, это энергоэффективность класса А+.'],
+  ['Креме','Вы не ждёте, пока кто-то поднимет вам настроение, вы его печёте. Буквально.'],
+  ['Роллах','Ваше счастье помещается на кровати и в одну доставку. Мудрецы шли к этому десятилетиями.'],
+  ['Голосовых','Вы лечите плохой день разговором, а значит, рядом с вами всегда кто-то, кому с вами хорошо.'],
+  ['Примерочной','Вы знаете, что новое платье — это не трата, а курс терапии с мгновенным результатом.'],
+  ['Зеркале','Вам достаточно себя и музыки. Зрителей вы не ждёте, но они бы выстроились в очередь.'],
+  ['Одеяле','Вы умеете отдыхать — навык, которому завидуют девять из десяти взрослых.'],
+  ['Облаке','Хорошая компания для вас лучшее лекарство, и, судя по всему, вы для своей компании тоже.'],
+];
+/* Асцендент — по стилю */
+const ASC = [
+  ['Шёлке','Первое впечатление о вас — мягкость. Второе — что под мягкостью характер.'],
+  ['Кроссовках','Вы выглядите так, будто в любую секунду готовы победить. Обычно так и происходит.'],
+  ['Огне','Вас замечают раньше, чем вы успеваете сказать «привет». Дальше обычно просто любуются.'],
+  ['Уюте','Рядом с вами людям хочется снять обувь и остаться. Это редкий тип обаяния.'],
+  ['Пижаме с маникюром','Даже ваш выходной образ выглядит продуманным. Звёзды отмечают: руки — произведение искусства.'],
+];
+
+/* Разбор по планетам: [символ, планета, дом, текст, достоинство, недостаток, урок?] */
+const PLANETS = {
+  music:[G.jup,'Юпитер','в Наушниках',[
+    ['Вы знаете слова даже тех песен, где их забыл сам исполнитель.','Любая уборка превращается в концерт.','Соседи ждут бис и стесняются попросить.'],
+    ['Флоу у вас поставленный: швабра едва успевает за битом.','Вы делаете скучное красиво и вовремя.','Половина района уверена, что у вас дома студия.'],
+    ['Тряпка в ваших руках — уже реквизит. Пол блестит, вы тоже.','Вы умеете превращать быт в выход на сцену.','Мыть пол без каблуков вам теперь неинтересно.'],
+    ['Ваш плейлист можно выдавать по рецепту от плохих дней.','Чувствительность к хорошему звуку и людям.','Иногда вы подпеваете так искренне, что пыль оседает от умиления.'],
+    ['Вам хорошо наедине с собой — учёные называют это зрелостью, звёзды называют роскошью.','Голова чистая, квартира тоже.','Тишина рядом с вами начинает казаться музыкой.'],
+    ['Вы слышите музыку там, где другие слышат шум. В Саратове такой слух диагностировали у трёх человек.','Вы находите ритм даже в рутине.','Пылесос считает себя солистом и задирает нос.'],
+  ]],
+  clean:[G.ven,'Венера','в доме Порядка',[
+    ['Творческий беспорядок — верный признак ума: у Эйнштейна был такой же стол.','Вы живёте, а не охраняете интерьер.','Найти что-то можете только вы. Это не минус, это система безопасности.'],
+    ['Порядок у вас в главном месте — в голове. Остальное подтянется.','Вы знаете, что важно, а что подождёт.','Шкаф об этом знает и пользуется.'],
+    ['Вы мастер красивого фасада. Политики годами учатся тому, что у вас врождённое.','Гости всегда видят идеальную квартиру.','Шкаф лучше открывать по одному и с молитвой.'],
+    ['Самый честный уровень чистоты: уютно, и никто не боится сесть.','Баланс, которому завидуют весы.','Сказать про себя «помешана» уже не получится.'],
+    ['Ваш дом выглядит так, будто его только что сдали заказчику.','Рядом с вами легче дышится, в прямом смысле.','Клининговые компании видят в вас конкурента.'],
+    ['Рядом с вами всё встаёт на свои места, даже люди.','Хирурги могли бы оперировать у вас на кухне.','Микробы обходят ваш район стороной.'],
+    ['Рядом с вами всё встаёт на свои места, даже люди.','Ваш дом — эталон, по которому стоило бы выдавать медали.','Пылинки знают вас по имени и предупреждают друг друга.'],
+  ]],
+  man:[G.plu,'Плутон','в доме Партнёрства',[
+    ['Вы выбираете не обёртку, а то, как с вами обращаются. Самый взрослый критерий из всех.'],
+    ['Звёзды предупреждают: умных мужчин рядом с вами будет немного, потому что рядом с вами все глупеют.'],
+    ['Вам нужен человек с планом, потому что у вас самой планов на три жизни вперёд.'],
+    ['Вы цените то, на что можно опереться, потому что сами давно стали такой опорой.'],
+    ['Вы так смеётесь, что людям хочется шутить лучше. Это ваш вклад в мировой юмор.'],
+    ['Вы смотрите не только в лицо, но и в будущее. Это редкое зрение.'],
+    ['Глаз у вас намётанный: каждое утро в зеркале вы видите очень высокий стандарт.'],
+    ['Звёзды сделали пометку и вздохнули. Но предупредили: иногда серёжка — это не баг, а фича.'],
+  ]],
+  movie:[G.nep,'Нептун','в Кинозале',[
+    ['Вы верны своему: каждую осень Форкс ждёт вас, и вы приходите.','Верность, которой позавидует любой вампир.','Ни один вампир не дотягивает до вашего стандарта.'],
+    ['Звёзды выяснили: письмо из Хогвартса потерялось на Почте России. Шляпа уже принесла извинения.','Вы умеете верить в чудо и при этом мыть посуду.','Платформа 9¾ в Саратове до сих пор не построена.'],
+    ['Вы умеете превратить любую квартиру одновременно в крепость и в праздник.','Кевин бы у вас поучился.','Грабители, узнав ваш адрес, меняют профессию.'],
+    ['Вы бы точно подвинулись на двери. Звёзды ставят вам плюс за порядочность.','Огромное сердце, которое продолжает биться.','Капитану «Титаника» вы бы рассказали про айсберг заранее.'],
+    ['Вы смотрите это сверху — как человек, у которого всё получилось. Сценаристы просили вашу историю, звёзды отказали: слишком хороший финал.','Вы знаете, как бывает, и делаете лучше.','После серии хочется позвонить героиням и всё объяснить.'],
+  ]],
+  jacket:[G.merc,'Меркурий','в Торговом центре',[
+    ['Вы принимаете решения быстрее, чем продавщица успевает сказать «вам помочь?».','Чутьё на свою вещь с первого взгляда.','Магазины закрываются на учёт, когда вас видят.'],
+    ['Вы проверяете вещь на верность. Куртка, которая дождалась, носится десять лет.','Терпение и вкус в одном человеке.','Охрана ТЦ уже здоровается с вами по имени.'],
+    ['Совет вам не нужен: вам нужны свидетели того, как хорошо вы выбрали.','Вы делаете из покупки событие.','Подруги теперь сами просят взять их с собой.'],
+    ['Финансовая грамотность уровня «Сбер нервно курит». Вещь, в которой вы красивая, окупается в первый же день.','Вы инвестируете в самый надёжный актив — в себя.','Ни одного.'],
+  ], 'Научитесь принимать подарки. Вселенная уже копит.'],
+  late:[G.mars,'Марс','в знаке Времени',[
+    ['Вы приходите раньше, чтобы у мира было время подготовиться к вашему появлению.','Надёжность, по которой сверяют часы.','Рядом с вами все остальные кажутся опоздавшими.'],
+    ['Часы в Саратове сверяют по вам. Говорят, кремлёвские тоже.','Вы точны, как метроном.','Вам скучно в очередях, вы-то пришли вовремя.'],
+    ['Десять минут — это не опоздание. Это время, за которое все успевают соскучиться.','Ваше появление всегда ожидаемо.','Погрешность, говорят, бывает и в двадцать минут.'],
+    ['Учёные так и не объяснили, почему всё самое интересное начинается ровно тогда, когда приходите вы.','Вы стоите того, чтобы ждать.','Тем, кто ждёт, приходится курить на улице.'],
+    ['Вы живёте в своём часовом поясе, и, судя по всему, там лучше.','Оптимизм, неподвластный времени.','Такси уже знает: «выхожу» — это начало, а не конец.'],
+  ]],
+  dance:[G.ura,'Уран','в Зеркале',[
+    ['Ваш лучший танец видели только стены. Стены в восторге и обсуждают его с соседскими.','Вы танцуете для себя, а это самый честный танец.','Миру пока ничего не досталось. Мир переживёт, но обидно.'],
+    ['Для вас музыка не фон, а повод. Вы двигаетесь лучше, чем думаете, звёзды проверили дважды.','Тело слушается, настроение тоже.','Сидеть на месте под хорошую песню вы физически не можете.'],
+    ['Кондитер на каблуках — редкая суперсила: блюдо получается вкуснее, если его станцевать.','Вы делаете два дела сразу и оба красиво.','Тесто под бит поднимается быстрее, чем по рецепту.'],
+    ['Зеркало нужно вам не для проверки, а чтобы было кому аплодировать.','Вы репетируете так, будто завтра сцена.','Зеркалу тоже хочется отдохнуть, но кто его спросит.'],
+  ]],
+};
+
+/* ═════════ СОСТОЯНИЕ ═════════ */
+const A = {};
+let qi = 0;
+const $ = s => document.querySelector(s);
+const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+
+function show(id){
+  document.querySelectorAll('.screen.on').forEach(s=>{s.classList.remove('show','on')});
+  const s = document.getElementById(id);
+  s.classList.add('on'); void s.offsetWidth; s.classList.add('show');
+  window.scrollTo(0,0);
+  FILM.refresh();
+}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)}
+
+/* ═════════ ВОПРОСЫ ═════════ */
+function renderQ(){
+  const q = Q[qi];
+  $('#qn').textContent = qi+1; $('#qt').textContent = Q.length;
+  $('#bar').style.width = (qi/Q.length*100)+'%';
+  $('#back').hidden = qi===0;
+  $('#qq').textContent = q.q; $('#qh').textContent = q.hint;
+  const b = $('#qbody'); b.innerHTML = '';
+  if (q.type==='text' || q.type==='date'){
+    const inp = document.createElement('input');
+    inp.className='field';
+    if (q.type==='text'){ inp.type='text'; inp.placeholder='Имя'; inp.autocomplete='given-name'; inp.maxLength=30; inp.enterKeyHint='next'; }
+    else { inp.type='date'; inp.min='1950-01-01'; inp.max='2012-12-31'; }
+    inp.value = A[q.id] || '';
+    const nx = document.createElement('button'); nx.className='btn next'; nx.textContent='Далее';
+    const ok = ()=> nx.disabled = !inp.value.trim();
+    inp.addEventListener('input', ok); ok();
+    inp.addEventListener('keydown', e=>{ if(e.key==='Enter' && !nx.disabled){ e.preventDefault(); nx.click(); } });
+    nx.onclick = ()=>{ A[q.id]=inp.value.trim(); inp.blur(); next(); };
+    b.append(inp, nx);
+  } else if (q.type==='range'){
+    const n = q.opts.length, cur = A[q.id] ?? 3;
+    const w = document.createElement('div'); w.className='slider';
+    w.innerHTML = `<div class="val" id="rv"></div><input type="range" min="0" max="${n-1}" step="1" value="${cur}" aria-label="${q.q}"><div class="ticks">${'<i></i>'.repeat(n)}</div>`;
+    const r = w.querySelector('input'), v = w.querySelector('.val');
+    const upd = ()=>{ v.textContent = q.opts[r.value]; r.style.setProperty('--p', (r.value/(n-1)*100)+'%'); };
+    r.addEventListener('input', upd); upd();
+    const nx = document.createElement('button'); nx.className='btn next'; nx.textContent='Далее';
+    nx.onclick = ()=>{ A[q.id]=+r.value; next(); };
+    b.append(w, nx);
+  } else if (q.multi){
+    const box = document.createElement('div'); box.className='opts multi'+(q.opts.length>6?' two':'');
+    const picked = new Set(Array.isArray(A[q.id]) ? A[q.id] : []);
+    const nx = document.createElement('button'); nx.className='btn next'; nx.textContent='Далее';
+    const ok = ()=> nx.disabled = !picked.size;
+    q.opts.forEach((t,i)=>{
+      const o = document.createElement('button'); o.className='opt'+(picked.has(i)?' sel':''); o.textContent=t;
+      o.setAttribute('aria-pressed', picked.has(i));
+      o.onclick = ()=>{ picked.has(i)?picked.delete(i):picked.add(i); o.classList.toggle('sel', picked.has(i)); o.setAttribute('aria-pressed', picked.has(i)); ok(); };
+      box.append(o);
+    });
+    ok();
+    nx.onclick = ()=>{ A[q.id]=[...picked].sort((x,y)=>x-y); next(); };
+    b.append(box, nx);
+  } else {
+    const box = document.createElement('div'); box.className='opts'+(q.opts.length>6?' two':'');
+    q.opts.forEach((t,i)=>{
+      const o = document.createElement('button'); o.className='opt'+(A[q.id]===i?' sel':''); o.textContent=t;
+      o.onclick = ()=>{ box.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel')); o.classList.add('sel'); A[q.id]=i; setTimeout(next, 330); };
+      box.append(o);
+    });
+    b.append(box);
+  }
+  const card = $('#qcard'); card.classList.remove('enter'); void card.offsetWidth; card.classList.add('enter');
+  FILM.refresh();
+  if (q.type==='text') setTimeout(()=>{ const f=b.querySelector('input'); if(f && !A[q.id] && matchMedia('(hover:hover)').matches) f.focus(); }, 300);
+}
+function next(){ if (qi < Q.length-1){ qi++; renderQ(); } else calc(); }
+$('#back').onclick = ()=>{ if(qi>0){ qi--; renderQ(); } };
+
+$('#go').onclick = async ()=>{
+  // наклон телефона двигает блики: на iPhone разрешение даётся только по нажатию
+  try { if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission==='function') await DeviceOrientationEvent.requestPermission(); } catch(e){}
+  FILM.listenTilt();
+  qi=0; show('s-q'); renderQ();
+};
+
+/* ═════════ РАСЧЁТ ═════════ */
+function calc(){
+  $('#bar').style.width='100%';
+  show('s-calc');
+  const steps = [
+    'Определяем положение Солнца',
+    'Сверяем Луну с Илюшиным календарём',
+    'Меркурий ретроградный, но вам можно',
+    'Рассчитываем продолжительность жизни… ой, это из другого теста. Не смотрите',
+    'Считаем, скольким людям вы испортили статистику красоты',
+    'Перепроверяем: да, всё правда',
+  ];
+  const ul = $('#steps'); ul.innerHTML='';
+  steps.forEach((t,i)=>{
+    const li=document.createElement('li'); li.textContent=t; ul.append(li);
+    setTimeout(()=>li.classList.add('in'), 250 + i*720);
+    setTimeout(()=>li.classList.add('done'), 250 + i*720 + 500);
+  });
+  setTimeout(()=>render(build(A)), 250 + steps.length*720 + 500);
+}
+
+/* ═════════ КАРТА ═════════ */
+function sunSign(d){
+  const m=d.getMonth()+1, x=d.getDate();
+  // [день, с которого в этом месяце начинается знак, этот знак]
+  const edges=[[20,10],[19,11],[21,0],[20,1],[21,2],[21,3],[23,4],[23,5],[23,6],[23,7],[22,8],[22,9]];
+  const [dd,sign]=edges[m-1];
+  return x>=dd ? sign : (sign+11)%12;
+}
+function rng(seed){ let s = seed>>>0 || 1; return ()=>{ s^=s<<13; s>>>=0; s^=s>>17; s^=s<<5; s>>>=0; return s/4294967296; }; }
+function hash(str){ let h=2166136261; for(const c of str){ h^=c.codePointAt(0); h=Math.imul(h,16777619); } return h>>>0; }
+
+function build(a){
+  const d = new Date((a.date||'2004-03-15')+'T12:00:00');
+  const sun = sunSign(d);
+  const R = rng(hash((a.date||'')+(a.name||'')+a.time));
+  const doy = Math.floor((d - new Date(d.getFullYear(),0,0))/864e5);
+  const sunLon = ((doy-80)*0.9856+360)%360;
+  // планеты: Солнце по дате, остальные — по звёздам Илюшиного календаря
+  const keys=['sun','moon','merc','ven','mars','jup','sat','ura','nep','plu'];
+  const pos = {sun:sunLon};
+  pos.merc = sunLon + (R()*56-28); pos.ven = sunLon + (R()*90-45);
+  ['moon','mars','jup','sat','ura','nep','plu'].forEach(k=>pos[k]=R()*360);
+  const asc = (a.time*72 + sunLon + R()*40)%360;
+  // стихии
+  const el = {fire:18,earth:18,air:18,water:18};
+  el[SIGNS[sun][3]] += 22;
+  const tilt = [['fire','air'],['water','earth'],['fire','water'],['earth','air'],['air','fire'],['water','fire']];
+  ['music','style','man','movie','jacket','late','dance','mood'].forEach((k,i)=>{ const v=first(a[k]); const pair=tilt[(v+i)%tilt.length]; el[pair[0]]+=6; el[pair[1]]+=3; });
+  const tot = Object.values(el).reduce((x,y)=>x+y,0);
+  const pct = {}; let acc=0; const ek=['fire','earth','air','water'];
+  ek.forEach((k,i)=>{ pct[k] = i<3 ? Math.round(el[k]/tot*100) : 100-acc; acc+=pct[k]; });
+  return {a, sun, pos, asc, pct, keys};
+}
+
+function wheelSVG(r){
+  const C=170, R1=160, R2=128, R3=96;
+  const pt=(deg,rad)=>{ const t=(180-deg+r.asc)*Math.PI/180; return [C+rad*Math.cos(t), C-rad*Math.sin(t)]; };
+  let s=`<svg class="wheel" viewBox="0 0 340 340" role="img" aria-label="Круг натальной карты">`;
+  const circ=(rad,w,o)=>`<circle class="draw" style="--len:${(2*Math.PI*rad).toFixed(0)}" cx="${C}" cy="${C}" r="${rad}" fill="none" stroke="rgba(169,74,53,${o})" stroke-width="${w}"/>`;
+  s+=`<circle cx="${C}" cy="${C}" r="${R1}" fill="rgba(255,246,240,.45)"/>`;
+  s+=circ(R1,1.4,.55)+circ(R2,1,.45)+circ(R3,1,.35);
+  for(let i=0;i<12;i++){
+    const [x1,y1]=pt(i*30,R2), [x2,y2]=pt(i*30,R1);
+    s+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="rgba(169,74,53,.4)" stroke-width="1"/>`;
+    const [tx,ty]=pt(i*30+15,(R1+R2)/2);
+    s+=`<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="17" fill="${i===r.sun?'#a94a35':'#6b4136'}" class="planet">${SIGNS[i][2]+VS}</text>`;
+    const [hx1,hy1]=pt(r.asc+i*30,R3), [hx2,hy2]=pt(r.asc+i*30,R2);
+    s+=`<line x1="${hx1.toFixed(1)}" y1="${hy1.toFixed(1)}" x2="${hx2.toFixed(1)}" y2="${hy2.toFixed(1)}" stroke="rgba(169,74,53,.22)" stroke-width="${i%3?0.8:1.6}"/>`;
+  }
+  // аспекты
+  const ks=r.keys; let asp='';
+  for(let i=0;i<ks.length;i++) for(let j=i+1;j<ks.length;j++){
+    const dd=Math.abs(((r.pos[ks[i]]-r.pos[ks[j]])%360+540)%360-180);
+    const type=[60,90,120,180].find(t=>Math.abs(dd-t)<9);
+    if(!type) continue;
+    const [x1,y1]=pt(r.pos[ks[i]],R3-6),[x2,y2]=pt(r.pos[ks[j]],R3-6);
+    const len=Math.hypot(x2-x1,y2-y1).toFixed(0);
+    const col = type===90||type===180 ? 'rgba(200,80,90,.55)' : 'rgba(80,120,170,.5)';
+    asp+=`<line class="draw" style="--len:${len}" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${col}" stroke-width="1"/>`;
+  }
+  s+=asp;
+  ks.forEach(k=>{
+    const [x,y]=pt(r.pos[k],R3+16);
+    s+=`<text class="planet" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="15" fill="#3a1f18">${G[k]+VS}</text>`;
+  });
+  const [ax,ay]=pt(r.asc,R1+0.1);
+  s+=`<text x="${C}" y="${C-6}" text-anchor="middle" font-size="12" fill="#9a6a5c" style="font-family:var(--sans);font-weight:700;letter-spacing:.12em">КАРТА</text>`;
+  s+=`<text x="${C}" y="${C+14}" text-anchor="middle" font-size="19" fill="#3a1f18" style="font-family:var(--serif);font-weight:700">${esc(r.a.name||'Ваша')}</text>`;
+  s+=`<circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="4" fill="#c8644c"/>`;
+  return s+'</svg>';
+}
+function esc(t){ return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmtDate(v){ if(!v) return '—'; const [y,m,d]=v.split('-'); const M=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря']; return `${+d} ${M[m-1]} ${y}`; }
+
+function first(v){ return Array.isArray(v) ? (v[0]||0) : (v||0); }
+function listRu(xs){ return xs.length<2 ? xs.join('') : xs.slice(0,-1).join(', ')+' и '+xs[xs.length-1]; }
+function planetBlock(key, a){
+  const [g,name,house,list,lesson] = PLANETS[key];
+  const sel = Array.isArray(a[key]) ? a[key] : [a[key] ?? 0];
+  let v = list[sel[0]] || list[0];
+  if (sel.length > 1) v = sel.length >= 5
+    ? ['Вы выбрали почти всё. Звёзды не возражают: требования высокие, но вы им полностью соответствуете.', v[1], v[2]]
+    : [sel.map(i=>list[i][0]).join(' '), v[1], v[2]];
+  let h = `<article class="glass pl"><div class="tag"><span class="glyph">${g+VS}</span><h4>${name} ${house}</h4></div><p>${v[0]}</p>`;
+  if (v[1]) h += `<p class="row"><b>Достоинство:</b> ${v[1]}</p>`;
+  if (v[2]) h += `<p class="row"><b>Недостаток:</b> ${v[2]}</p>`;
+  if (lesson) h += `<p class="row"><b>Основной урок, который необходимо усвоить:</b> ${lesson}</p>`;
+  return h + `</article>`;
+}
+
+function render(r){
+  const a=r.a, S=SIGNS[r.sun], name=esc(a.name||'Вы');
+  const ms = Array.isArray(a.mood) ? a.mood : [a.mood ?? 0];
+  const moon=[listRu(ms.map(i=>MOON[i][0])), MOON[ms[0]][1] + (ms.length>1 ? ' А раз способов вернуть вам настроение больше одного, грустить вам почти некогда.' : '')];
+  const asc=ASC[a.style??0];
+  const times=['утром','днём','вечером','ночью','была занята'];
+  const elName={fire:['Огонь','🜂','Страсть, смелость, инициатива'],earth:['Земля','🜃','Надёжность, вкус, устойчивость'],air:['Воздух','🜁','Ум, лёгкость, общение'],water:['Вода','🜄','Чуткость, интуиция, глубина']};
+  let h = `
+  <div class="glass ready"><div><b>Ваш результат готов</b><small>Хранится 5 минут, потом звёзды забудут</small></div><div class="timer" id="timer">05:00</div></div>
+
+  <section class="glass hero">
+    <div class="kicker">Натальная карта</div>
+    <h2>${name} — ваша карта по Илюшиному календарю</h2>
+    <dl class="facts">
+      <dt>Дата рождения</dt><dd>${fmtDate(a.date)}</dd>
+      <dt>Время рождения</dt><dd>${times[a.time??0]}</dd>
+      <dt>Населённый пункт</dt><dd>определён по звёздам</dd>
+      <dt>Система домов</dt><dd>Илюшина</dd>
+    </dl>
+    <div id="wheelbox">${wheelSVG(r)}</div>
+  </section>
+
+  <section class="glass sec">
+    <div class="kicker">Концентрация силы</div>
+    <h3>Большая тройка</h3>
+    <div class="big3">
+      <div class="b3"><span class="glyph">${G.sun+VS}</span><div><b>Солнце в ${S[1]}</b><p>${S[4]}</p></div></div>
+      <div class="b3"><span class="glyph">${G.moon+VS}</span><div><b>Луна в ${moon[0]}</b><p>${moon[1]}</p></div></div>
+      <div class="b3"><span class="glyph" style="font:800 14px/1 var(--sans)">AC</span><div><b>Асцендент в ${asc[0]}</b><p>${asc[1]}</p></div></div>
+    </div>
+  </section>
+
+  <section class="glass sec">
+    <div class="kicker">Главные показатели</div>
+    <h3>Баланс стихий — где ваша сила</h3>
+    <div class="el">
+      ${['fire','earth','air','water'].map(k=>`<div class="elrow"><b>${elName[k][1]} ${elName[k][0]}</b><div class="track"><i data-w="${r.pct[k]}"></i></div><em>${r.pct[k]}%</em><div class="eldesc">${elName[k][2]}</div></div>`).join('')}
+      <div class="elrow charm"><b>✦ Обаяние</b><div class="track"><i data-w="100"></i></div><em>146%</em><div class="eldesc">Шкала не рассчитана на такие значения</div></div>
+    </div>
+  </section>
+
+  <section class="glass pl"><div class="tag"><span class="glyph">${G.moon+VS}</span><h4>Луна в доме Детей</h4></div>
+    <p>Самая сложная работа на свете видна невооружённым глазом: рядом с вами растёт маленький счастливый человек. Ребёнок у вас крутой — и звёзды даже не стали считать, чья это заслуга. И так понятно.</p>
+    <p class="row"><b>Достоинство:</b> вы справляетесь с тем, от чего взрослые мужчины уходят в гараж.</p></section>
+
+  <section class="glass pl"><div class="tag"><span class="glyph">${G.sun+VS}</span><h4>Солнце в Отражении</h4></div>
+    <p>Вы супер красивая. Звёзды перепроверили трижды и попросили больше не присылать фото: у них сбивается калибровка телескопов.</p>
+    <p class="row"><b>Недостаток:</b> на фото вы получаетесь хуже, чем в жизни. Фотоаппараты просто не тянут.</p></section>
+
+  ${planetBlock('music',a)}
+  ${planetBlock('clean',a)}
+
+  <section class="glass pl"><div class="tag"><span class="glyph">${G.sat+VS}</span><h4>Сатурн в доме Разума</h4></div>
+    <p>Вы умнее 90% людей на планете. Остальные 10% просто не проходили этот тест.</p>
+    <p class="row"><b>Недостаток:</b> вам часто приходится объяснять очевидное. Терпите, вы же умнее.</p></section>
+
+  ${planetBlock('man',a)}
+  ${planetBlock('movie',a)}
+  ${planetBlock('jacket',a)}
+  ${planetBlock('late',a)}
+  ${planetBlock('dance',a)}
+
+  <section class="glass verdict">
+    <div class="kicker">Итог карты</div>
+    <div class="pct"><span class="num">100%</span></div>
+    <h3>${name}, вы всё в жизни делаете правильно</h3>
+    <p>Мы пересчитали дважды. Ошибок не обнаружено, кроме тех, что сделали другие.</p>
+  </section>
+
+  <section class="glass compat">
+    <div class="kicker">Синастрия</div>
+    <h3>Совместимость с первым встречным</h3>
+    <p class="lbl">Результат:</p>
+    <button class="press" id="press"><span class="swap" id="swap">кому не похуй</span></button>
+    <span class="tapme" id="tapme">нажмите на результат</span>
+    <div class="answer" id="answer"><div><div class="res"><span class="num">0%</span> <span style="white-space:nowrap">(кроме <span class="ily">Ильи</span>,</span> с&nbsp;ним <span class="ily num">100%</span>)</div></div></div>
+  </section>
+
+  <section class="glass rate">
+    <b>Оцените тест</b>
+    <div class="st" id="stars">${[1,2,3,4,5].map(i=>`<button aria-label="${i} из 5">★</button>`).join('')}</div>
+    <p id="ratep"></p>
+  </section>
+
+  <div class="acts">
+    <button class="btn ghost" id="save">Сохранить</button>
+    <button class="btn ghost" id="share">Поделиться</button>
+    <button class="btn wide" id="again">Пройти ещё раз</button>
+  </div>
+  <p class="disc">Результат теста — не диагноз и не заключение астролога. Результат не подлежит возврату и обмену. Как и молодость.</p>`;
+  $('#res').innerHTML = h;
+  show('s-res');
+  // прорисовка круга и шкал после показа
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    $('#wheelbox').classList.add('drawn');
+    document.querySelectorAll('.track i').forEach(i=>i.style.width=i.dataset.w+'%');
+  }));
+  // таймер «как на тестометрике»
+  let left=300; const tm=$('#timer'); clearInterval(window.__tm);
+  window.__tm=setInterval(()=>{ left--; if(left<=0){ clearInterval(window.__tm); tm.textContent='00:00'; tm.previousElementSibling.querySelector('small').textContent='Звёзды забыли. Но мы запомнили'; return; } tm.textContent=String(left/60|0).padStart(2,'0')+':'+String(left%60).padStart(2,'0'); },1000);
+  // совместимость
+  const press=$('#press'), swap=$('#swap');
+  press.onclick=()=>{
+    if(press.classList.contains('used')) return;
+    press.classList.add('used'); $('#tapme').style.visibility='hidden';
+    swap.classList.add('out');
+    setTimeout(()=>{ swap.textContent='мне не похуй'; swap.classList.remove('out'); }, 280);
+    setTimeout(()=>{ $('#answer').classList.add('open'); FILM.refresh(); setTimeout(()=>$('#answer').scrollIntoView({behavior:'smooth',block:'center'}),350); }, 1100);
+  };
+  // оценка: какую звезду ни нажми — горят все пять
+  const stars=[...document.querySelectorAll('#stars button')];
+  stars.forEach((b,i)=>b.onclick=()=>{
+    stars.forEach((s,j)=>setTimeout(()=>s.classList.add('lit'), j*70));
+    $('#ratep').textContent = i<4 ? `Вы поставили ${i+1}, звёзды округлили до 5. Других оценок не бывает` : 'Спасибо! Звёзды покраснели';
+  });
+  $('#save').onclick=()=>toast(store.set('karta-liny:saved',{...A})?'Сохранено. В следующий раз карта откроется сразу':'Не получилось сохранить: браузер не даёт память');
+  $('#share').onclick=async()=>{
+    const data={title:'Натальная карта по Илюшиному календарю',text:'Узнайте, что о вас говорят звёзды. Точность 146%',url:location.href.split('#')[0]};
+    try{ if(navigator.share){ await navigator.share(data); return; } await navigator.clipboard.writeText(data.url); toast('Ссылка скопирована'); }
+    catch(e){ if(e && e.name!=='AbortError') toast('Ссылка: '+data.url); }
+  };
+  $('#again').onclick=()=>{ Object.keys(A).forEach(k=>delete A[k]); try{localStorage.removeItem('karta-liny:saved')}catch(e){} qi=0; show('s-q'); renderQ(); };
+}
+
+/* ═════════ ПЛЁНКА И СТЕКЛО (WebGL) ═════════ */
+const FILM = (()=>{
+  const cv = $('#film');
+  let gl=null; try{ gl = cv.getContext('webgl',{antialias:false,alpha:false,premultipliedAlpha:false,powerPreference:'high-performance'}); }catch(e){}
+  const api = {refresh(){}, listenTilt(){}};
+  if(!gl) return api;
+  document.documentElement.classList.add('gl');
+  const MAX=12;
+  const vs=`attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
+  const fs=`precision highp float;
+uniform vec2 uRes;uniform float uTime,uDpr;uniform vec2 uTilt;
+uniform vec4 uRect[${MAX}];uniform vec4 uMeta[${MAX}];uniform int uCount;
+const vec3 DEEP=vec3(.85,.5,.41),MID=vec3(.95,.66,.55),LIGHT=vec3(1.,.83,.75);
+vec3 film(vec2 px){
+  vec2 p=px/uRes.y*2.2; float t=uTime; vec2 g=vec2(0.);
+  float ph;
+  ph=dot(vec2(1.3,.7),p)+.21*t;   g+=.22*vec2(1.3,.7)*cos(ph);
+  ph=dot(vec2(-.9,1.6),p)-.17*t;  g+=.16*vec2(-.9,1.6)*cos(ph);
+  ph=dot(vec2(2.3,-1.1),p)+.29*t; g+=.10*vec2(2.3,-1.1)*cos(ph);
+  ph=dot(vec2(-2.9,-2.4),p)+.23*t;g+=.06*vec2(-2.9,-2.4)*cos(ph);
+  ph=dot(vec2(3.7,3.1),p)-.31*t;  g+=.04*vec2(3.7,3.1)*cos(ph);
+  vec3 n=normalize(vec3(-g*.6,1.));
+  vec3 r=reflect(vec3(0.,0.,-1.),n);
+  vec2 rv=r.xy+uTilt*.35;
+  float s1=exp(-pow((rv.y-.16)*18.,2.))+exp(-pow((rv.y-.16)*5.,2.))*.25;
+  float s2=exp(-pow((rv.x+.24)*20.,2.))*.6+exp(-pow((rv.x+.24)*6.,2.))*.12;
+  float s3=exp(-pow((rv.y+rv.x*.45+.34)*24.,2.))*.45;
+  float y=px.y/uRes.y;
+  vec3 c=mix(DEEP,MID,smoothstep(0.,1.,y*.75+.2+rv.y*.9));
+  c=mix(c,LIGHT,smoothstep(.35,1.,.5+.5*rv.y+.25*y)*.55);
+  float h=dot(rv,vec2(4.,2.8))+t*.04;
+  vec3 pearl=.5+.5*cos(6.2831*(vec3(0.,.13,.27)+h*.4));
+  pearl=mix(vec3(1.,.86,.8),pearl,.32);
+  c*=mix(vec3(1.),pearl*1.08,.4);
+  c+=(s1+s2+s3)*vec3(1.,.94,.9)*.42;
+  c*=.93+.07*n.z;
+  return c;
+}
+float sdb(vec2 q,vec2 b,float r){vec2 d=abs(q)-b+r;return length(max(d,0.))+min(max(d.x,d.y),0.)-r;}
+void main(){
+  vec2 px=gl_FragCoord.xy;
+  vec3 col=film(px);
+  float shade=0.;
+  for(int i=0;i<${MAX};i++){
+    if(i>=uCount)break;
+    vec4 R=uRect[i];vec4 M=uMeta[i];
+    vec2 c=R.xy,b=R.zw;float rad=M.x,al=M.y;
+    float d=sdb(px-c,b,rad);
+    float ds=sdb(px-c+vec2(0.,12.*uDpr),b,rad);
+    if(d>0.){shade+=al*.12*exp(-max(ds,0.)/(26.*uDpr));continue;}
+    vec2 e=vec2(1.,0.);
+    vec2 gn=normalize(vec2(sdb(px-c+e.xy,b,rad)-sdb(px-c-e.xy,b,rad),sdb(px-c+e.yx,b,rad)-sdb(px-c-e.yx,b,rad))+1e-5);
+    float bev=24.*uDpr;
+    float k=clamp(-d/bev,0.,1.);
+    float lens=pow(1.-k,2.2);
+    vec2 off=-gn*lens*44.*uDpr;
+    vec2 base=px+(c-px)*.04;
+    vec3 gc;
+    gc.r=film(base+off).r;
+    gc.g=film(base+off*1.09).g;
+    gc.b=film(base+off*1.2).b;
+    gc=mix(gc,vec3(1.,.93,.9),.1);
+    vec2 L=normalize(vec2(-.45,.9)+uTilt*.6);
+    float lit=dot(gn,L);
+    gc+=lens*.22*max(lit,0.);
+    gc-=lens*.07*max(-lit,0.);
+    float rim=exp(-pow((d+1.3*uDpr)/(1.1*uDpr),2.));
+    gc+=rim*(.18+.5*max(lit,0.));
+    col=mix(col,gc,al);
+  }
+  col*=1.-min(shade,.25);
+  gl_FragColor=vec4(col,1.);
+}`;
+  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o;};
+  let pr;
+  try{ pr=gl.createProgram(); gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs)); gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs)); gl.linkProgram(pr); if(!gl.getProgramParameter(pr,gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr)); }
+  catch(e){ console.warn('WebGL не собрался, запасной вариант', e); document.documentElement.classList.remove('gl'); return api; }
+  gl.useProgram(pr);
+  const buf=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  const lp=gl.getAttribLocation(pr,'p'); gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp,2,gl.FLOAT,false,0,0);
+  const U={}; ['uRes','uTime','uDpr','uTilt','uRect','uMeta','uCount'].forEach(n=>U[n]=gl.getUniformLocation(pr,n));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W=0,H=0,dpr=1, els=[], tilt=[0,0], tiltT=[0,0], run=true, t0=performance.now();
+  function size(){
+    dpr=Math.min(window.devicePixelRatio||1, 2);
+    W=Math.round(innerWidth*dpr); H=Math.round(innerHeight*dpr);
+    if(cv.width!==W||cv.height!==H){ cv.width=W; cv.height=H; }
+    // размер берём у самого буфера: браузер может выдать не тот, что просили
+    W=gl.drawingBufferWidth; H=gl.drawingBufferHeight; gl.viewport(0,0,W,H);
+  }
+  api.refresh=()=>{ els=[...document.querySelectorAll('.screen.on .glass')]; };
+  api.listenTilt=()=>{
+    addEventListener('deviceorientation',e=>{ if(e.gamma==null) return; tiltT=[Math.max(-1,Math.min(1,e.gamma/35)), Math.max(-1,Math.min(1,((e.beta||45)-45)/35))]; });
+  };
+  addEventListener('pointermove',e=>{ if(e.pointerType==='mouse') tiltT=[(e.clientX/innerWidth-.5)*1.2,(.5-e.clientY/innerHeight)*1.2]; },{passive:true});
+  addEventListener('resize',size); size();
+  const rects=new Float32Array(MAX*4), meta=new Float32Array(MAX*4);
+  function frame(now){
+    if(!run) return;
+    size();
+    tilt[0]+=(tiltT[0]-tilt[0])*.06; tilt[1]+=(tiltT[1]-tilt[1])*.06;
+    let n=0; const sx=W/innerWidth, sy=H/innerHeight;
+    for(const el of els){
+      if(n>=MAX) break;
+      const b=el.getBoundingClientRect();
+      if(b.bottom<-40||b.top>innerHeight+40||b.width<2) continue;
+      const scr=el.closest('.screen'); const op=+getComputedStyle(scr).opacity;
+      const rad=parseFloat(getComputedStyle(el).borderTopLeftRadius)||0;
+      rects.set([(b.left+b.width/2)*sx, (innerHeight-(b.top+b.height/2))*sy, b.width/2*sx, b.height/2*sy], n*4);
+      meta.set([Math.min(rad, b.width/2, b.height/2)*sx, op, 0, 0], n*4);
+      n++;
+    }
+    const t=(now-t0)/1000*(reduce?.15:1);
+    gl.uniform2f(U.uRes,W,H); gl.uniform1f(U.uTime,t); gl.uniform1f(U.uDpr,W/innerWidth);
+    gl.uniform2f(U.uTilt,tilt[0],tilt[1]); gl.uniform1i(U.uCount,n);
+    gl.uniform4fv(U.uRect,rects); gl.uniform4fv(U.uMeta,meta);
+    gl.drawArrays(gl.TRIANGLES,0,3);
+    requestAnimationFrame(frame);
+  }
+  document.addEventListener('visibilitychange',()=>{ run=!document.hidden; if(run) requestAnimationFrame(frame); });
+  cv.addEventListener('webglcontextlost',e=>{ e.preventDefault(); run=false; document.documentElement.classList.remove('gl'); });
+  frame(performance.now()); // первый кадр сразу, чтобы не мелькал чёрный холст
+  return api;
+})();
+
+/* ═════════ СТАРТ ═════════ */
+// «Сохранить» запоминает карту: при следующем открытии она показывается сразу
+const saved = store.get('karta-liny:saved');
+if (saved && saved.date){ Object.assign(A,saved); render(build(A)); } else show('s-start');
+</script>
+</body>
+</html>
